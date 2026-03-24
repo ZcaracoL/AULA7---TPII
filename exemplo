@@ -1,0 +1,47 @@
+# Classe do sistema legado (XML)
+class SistemaXML:
+    def get_dados_xml(self):
+        # retorna os dados em formato XML
+        return "<usuario><nome>João</nome><idade>30</idade></usuario>"
+
+
+# Interface esperada (JSON)
+class InterfaceJSON:
+    def get_dados(self):
+        # método que deveria retornar JSON
+        pass
+
+
+# Adapter
+import json
+import xml.etree.ElementTree as ET
+
+class XMLparaJSONAdapter(InterfaceJSON):
+    def __init__(self, sistema_xml):
+        # recebe o sistema legado
+        self.sistema_xml = sistema_xml
+
+    def get_dados(self):
+        # pega os dados em XML
+        xml_data = self.sistema_xml.get_dados_xml()
+        
+        # transforma o XML em estrutura manipulável
+        root = ET.fromstring(xml_data)
+
+        # cria um dicionário
+        dados = {}
+
+        # percorre as tags do XML
+        for child in root:
+            dados[child.tag] = child.text
+
+        # converte para JSON e retorna
+        return json.dumps(dados)
+
+
+# Cliente (uso)
+sistema_legado = SistemaXML()
+adaptador = XMLparaJSONAdapter(sistema_legado)
+
+# imprime o resultado em JSON
+print(adaptador.get_dados())
